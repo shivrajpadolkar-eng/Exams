@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India State-wise Student Exam Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+body {font-family:'Poppins',sans-serif; margin:0; padding:0; background:#f5f5f5; color:#333;}
+header {background:#2d89ef; color:#fff; padding:20px 0; text-align:center;}
+header h1 {margin:0; font-weight:700;}
+nav {display:flex; justify-content:center; gap:20px; background:#1a5fb4; padding:10px 0;}
+nav a {color:#fff; text-decoration:none; font-weight:600;}
+nav a:hover {text-decoration:underline;}
+section {padding:40px 20px;}
+h2 {color:#2d89ef; text-align:center; margin-bottom:30px;}
+.exam-card {background:#fff; padding:20px; margin:20px auto; border-radius:10px; max-width:900px; box-shadow:0 4px 8px rgba(0,0,0,0.1);}
+.exam-card h3 {margin-top:0; color:#1a5fb4;}
+.exam-card p {margin:5px 0;}
+.stream-buttons, .state-select {text-align:center; margin-bottom:20px;}
+.stream-buttons button, .state-select select {margin:5px; padding:10px 15px; border:none; border-radius:5px; background:#2d89ef; color:#fff; cursor:pointer; font-weight:600;}
+.stream-buttons button:hover, .state-select select:hover {background:#1a5fb4;}
+footer {background:#1a5fb4; color:#fff; text-align:center; padding:20px;}
+a.download-link {color:#2d89ef; font-weight:600; text-decoration:none;}
+a.download-link:hover {text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>India State-wise Student Exam Guide</h1>
+<p>Find Exams, Syllabus & Eligibility by State, Stream & Education Level</p>
+</header>
+
+<nav>
+<a href="#after10th">After 10th</a>
+<a href="#after12th">After 12th</a>
+<a href="#graduation">Graduation</a>
+<a href="#professional">Professional Courses</a>
+</nav>
+
+<!-- State Filter -->
+<div class="state-select">
+<select id="stateSelect" onchange="filterExams()">
+<option value="">Select Your State</option>
+<option value="maharashtra">Maharashtra</option>
+<option value="karnataka">Karnataka</option>
+<option value="tamilnadu">Tamil Nadu</option>
+<option value="up">Uttar Pradesh</option>
+</select>
+</div>
+
+<!-- Stream Buttons -->
+<div class="stream-buttons">
+<button onclick="filterStream('science')">Science</button>
+<button onclick="filterStream('commerce')">Commerce</button>
+<button onclick="filterStream('arts')">Arts</button>
+</div>
+
+<!-- Exam Display Section -->
+<section id="examContainer">
+<!-- Exams will be dynamically inserted here -->
+</section>
+
+<footer>
+<p>&copy; 2025 India State-wise Student Exam Guide | Designed by Shivraj Padolkar</p>
+</footer>
+
+<script>
+// Exam data array
+const exams = [
+  // After 10th - Maharashtra
+  {name:"NTSE", state:"maharashtra", level:"after10th", stream:"science", eligibility:"Class 10", syllabus:"Mental Ability, Science, Maths, Social Science", pattern:"Two stages – Stage 1 & Stage 2", link:"#"},
+  {name:"Science Olympiad", state:"maharashtra", level:"after10th", stream:"science", eligibility:"Class 8-10", syllabus:"Science, Maths", pattern:"Objective MCQs", link:"#"},
+  {name:"Commerce Olympiad", state:"maharashtra", level:"after10th", stream:"commerce", eligibility:"Class 8-10", syllabus:"Basic Commerce, Economics, Maths", pattern:"Objective, 50 marks", link:"#"},
+  
+  // After 12th - Maharashtra
+  {name:"MHT-CET", state:"maharashtra", level:"after12th", stream:"science", eligibility:"12th Science (PCM/PCB)", syllabus:"Physics, Chemistry, Maths/Biology", pattern:"Objective + MCQs, 3 hours", link:"#"},
+  {name:"CA Foundation", state:"maharashtra", level:"after12th", stream:"commerce", eligibility:"12th Commerce", syllabus:"Accounting, Law, Economics, Quantitative Aptitude", pattern:"Objective + Descriptive", link:"#"},
+  
+  // After 12th - Karnataka
+  {name:"KCET", state:"karnataka", level:"after12th", stream:"science", eligibility:"12th Science", syllabus:"Physics, Chemistry, Maths/Biology", pattern:"Objective + MCQs", link:"#"},
+  {name:"KSET", state:"karnataka", level:"afterGraduation", stream:"arts", eligibility:"Graduation", syllabus:"General Knowledge, Subject Paper", pattern:"Objective + Subjective", link:"#"},
+  
+  // Tamil Nadu
+  {name:"TANCET", state:"tamilnadu", level:"afterGraduation", stream:"commerce", eligibility:"Graduation", syllabus:"Quantitative, Reasoning, English", pattern:"Objective, 2 hours", link:"#"},
+  {name:"TNPSC Group Exam", state:"tamilnadu", level:"after12th", stream:"arts", eligibility:"12th / Graduation", syllabus:"General Studies, Aptitude", pattern:"Objective", link:"#"},
+  
+  // Uttar Pradesh
+  {name:"UPSEE", state:"up", level:"after12th", stream:"science", eligibility:"12th Science PCM/PCB", syllabus:"Physics, Chemistry, Maths/Biology", pattern:"Objective + MCQs", link:"#"},
+  {name:"UPPSC Exams", state:"up", level:"afterGraduation", stream:"arts", eligibility:"Graduation", syllabus:"General Studies, Optional Subject", pattern:"Objective + Descriptive", link:"#"},
+  
+  // Professional Courses
+  {name:"GATE", state:"all", level:"afterGraduation", stream:"science", eligibility:"B.Tech/B.E.", syllabus:"Core subjects per branch", pattern:"Objective, 3 hours", link:"#"},
+  {name:"CAT", state:"all", level:"afterGraduation", stream:"commerce", eligibility:"Graduation", syllabus:"Quantitative, Data Interpretation, Logical Reasoning, Verbal", pattern:"Computer-based 3 hours", link:"#"},
+  {name:"CA", state:"all", level:"professional", stream:"commerce", eligibility:"After 12th or Graduation", syllabus:"Accounting, Law, Taxation, Auditing", pattern:"Objective + Descriptive", link:"#"},
+  {name:"B.Ed Entrance", state:"all", level:"professional", stream:"arts", eligibility:"Graduation", syllabus:"General Knowledge, Pedagogy, Subject Knowledge", pattern:"Objective + Descriptive", link:"#"}
+];
+
+// Current filters
+let currentState = '';
+let currentStream = '';
+
+// Filter by state
+function filterExams(){
+  currentState = document.getElementById('stateSelect').value;
+  displayExams();
+}
+
+// Filter by stream
+function filterStream(stream){
+  currentStream = stream;
+  displayExams();
+}
+
+// Display exams dynamically
+function displayExams(){
+  const container = document.getElementById('examContainer');
+  container.innerHTML = '';
+  
+  const filtered = exams.filter(exam => 
+    (currentState === '' || exam.state === currentState || exam.state === 'all') &&
+    (currentStream === '' || exam.stream === currentStream)
+  );
+  
+  if(filtered.length === 0){
+    container.innerHTML = '<p style="text-align:center; font-weight:600;">No exams found for selected state/stream</p>';
+    return;
+  }
+  
+  filtered.forEach(exam => {
+    const card = document.createElement('div');
+    card.className = 'exam-card';
+    card.innerHTML = `
+      <h3>${exam.name}</h3>
+      <p><strong>State:</strong> ${exam.state === 'all' ? 'All India' : exam.state}</p>
+      <p><strong>Eligibility:</strong> ${exam.eligibility}</p>
+      <p><strong>Syllabus:</strong> ${exam.syllabus}</p>
+      <p><strong>Exam Pattern:</strong> ${exam.pattern}</p>
+      <p><a class="download-link" href="${exam.link}">Download Sample Paper</a></p>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Initial display
+displayExams();
+
+</script>
+</body>
+</html>
